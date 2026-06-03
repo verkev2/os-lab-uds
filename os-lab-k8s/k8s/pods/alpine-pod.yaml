@@ -1,0 +1,35 @@
+# k8s/pods/alpine-pod.yaml
+# Pod Alpine 3.19 — Laboratorio OS en Kubernetes
+# Distro: Alpine (musl libc) | Gestor: apk | Init: sh (sin systemd)
+# Imagen MUY ligera (~5 MB) — ideal para comparar tamaños
+apiVersion: v1
+kind: Pod
+metadata:
+  name: alpine
+  namespace: os-lab
+  labels:
+    app: os-lab
+    distro: alpine
+    family: alpine
+spec:
+  containers:
+    - name: alpine
+      image: alpine:3.19
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          apk update --quiet && \
+          apk add --no-cache \
+            procps iproute2 iputils curl wget shadow 2>/dev/null && \
+          echo "Alpine ready for OS-Lab" && \
+          adduser -D -s /bin/sh estudiante 2>/dev/null || true && \
+          echo "estudiante:estudiante123" | chpasswd 2>/dev/null || true && \
+          tail -f /dev/null
+      resources:
+        requests:
+          memory: "32Mi"
+          cpu: "25m"
+        limits:
+          memory: "128Mi"
+          cpu: "100m"
+  restartPolicy: Always

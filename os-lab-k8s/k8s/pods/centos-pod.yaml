@@ -1,0 +1,40 @@
+# k8s/pods/centos-pod.yaml
+# Pod Rocky Linux 9 (sucesor comunitario de CentOS) — Laboratorio OS
+# Distro: RHEL-based | Gestor: dnf | Init: sh (sin systemd)
+# Nota: CentOS 8 EOL → usamos Rocky Linux 9 que es equivalente académicamente
+apiVersion: v1
+kind: Pod
+metadata:
+  name: centos
+  namespace: os-lab
+  labels:
+    app: os-lab
+    distro: centos
+    family: rhel
+spec:
+  containers:
+    - name: centos
+      # Rocky Linux 9 minimal — equivalente académico de CentOS 9
+      image: rockylinux:9-minimal
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          microdnf install -y \
+            procps-ng iproute iputils curl wget \
+            passwd shadow-utils sudo 2>/dev/null && \
+          microdnf clean all && \
+          echo "Rocky/CentOS ready for OS-Lab" && \
+          useradd -m -s /bin/bash estudiante 2>/dev/null || true && \
+          echo "estudiante:estudiante123" | chpasswd 2>/dev/null || true && \
+          tail -f /dev/null
+      resources:
+        requests:
+          memory: "128Mi"
+          cpu: "100m"
+        limits:
+          memory: "512Mi"
+          cpu: "300m"
+      securityContext:
+        capabilities:
+          add: ["NET_ADMIN"]
+  restartPolicy: Always

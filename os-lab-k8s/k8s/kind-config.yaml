@@ -1,0 +1,14 @@
+# k8s/kind-config.yaml
+# Configuración del clúster local para el Laboratorio OS
+# kind v0.22+  —  1 control-plane, 1 worker
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: os-lab
+nodes:
+  - role: control-plane
+    # Mapeo de puerto para acceso externo si se agrega un servicio NodePort
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 30080
+        protocol: TCP
+  - role: worker

@@ -1,0 +1,38 @@
+# k8s/pods/debian-pod.yaml
+# Pod Debian 12 (Bookworm) — Laboratorio OS en Kubernetes
+# Distro: Debian-based | Gestor: apt-get | Init: sh (sin systemd)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: debian
+  namespace: os-lab
+  labels:
+    app: os-lab
+    distro: debian
+    family: debian
+spec:
+  containers:
+    - name: debian
+      image: debian:12-slim
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          apt-get update -qq && \
+          apt-get install -y --no-install-recommends \
+            procps iproute2 iputils-ping curl wget net-tools \
+            passwd sudo 2>/dev/null && \
+          echo "Debian ready for OS-Lab" && \
+          useradd -m -s /bin/bash estudiante 2>/dev/null || true && \
+          echo "estudiante:estudiante123" | chpasswd 2>/dev/null || true && \
+          tail -f /dev/null
+      resources:
+        requests:
+          memory: "64Mi"
+          cpu: "50m"
+        limits:
+          memory: "256Mi"
+          cpu: "200m"
+      securityContext:
+        capabilities:
+          add: ["NET_ADMIN"]
+  restartPolicy: Always

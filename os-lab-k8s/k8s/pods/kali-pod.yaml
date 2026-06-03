@@ -1,0 +1,39 @@
+# k8s/pods/kali-pod.yaml
+# Pod Kali Linux (rolling) — Laboratorio OS en Kubernetes
+# Distro: Debian-based especializada en seguridad | Gestor: apt-get
+# ADVERTENCIA académica: usar SOLO en entornos de laboratorio controlados
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kali
+  namespace: os-lab
+  labels:
+    app: os-lab
+    distro: kali
+    family: debian-security
+spec:
+  containers:
+    - name: kali
+      image: kalilinux/kali-rolling:latest
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          apt-get update -qq && \
+          apt-get install -y --no-install-recommends \
+            procps iproute2 iputils-ping curl wget net-tools \
+            passwd sudo kali-defaults 2>/dev/null && \
+          echo "Kali ready for OS-Lab" && \
+          useradd -m -s /bin/bash estudiante 2>/dev/null || true && \
+          echo "estudiante:estudiante123" | chpasswd 2>/dev/null || true && \
+          tail -f /dev/null
+      resources:
+        requests:
+          memory: "128Mi"
+          cpu: "100m"
+        limits:
+          memory: "512Mi"
+          cpu: "300m"
+      securityContext:
+        capabilities:
+          add: ["NET_ADMIN"]
+  restartPolicy: Always
